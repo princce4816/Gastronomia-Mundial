@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gastronomía Mundial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FDF8F0;
+    --deep: #1A1208;
+    --amber: #C4851A;
+    --amber-light: #F5E6C8;
+    --text: #2C1F0A;
+    --text-muted: #7A6848;
+    --border: rgba(196,133,26,0.2);
+    --white: #FFFFFF;
+
+    --america: #1B6B3A;
+    --america-light: #E8F5EE;
+    --europa: #1A4A8C;
+    --europa-light: #E8EEF8;
+    --asia: #B5330A;
+    --asia-light: #FBF0EC;
+    --africa: #B87B0A;
+    --africa-light: #FBF4E3;
+    --oceania: #0A7A72;
+    --oceania-light: #E3F6F5;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: var(--deep);
+    color: var(--cream);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(196,133,26,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.2rem;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 span { color: var(--amber); }
+  .hero p {
+    font-size: 1rem;
+    color: rgba(253,248,240,0.65);
+    max-width: 500px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .hero-scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+  /* ─── SECTION ─── */
+  .section-label {
+    text-align: center;
+    padding: 4rem 2rem 0.5rem;
+  }
+  .section-label p {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--amber);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .section-label h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ─── CONTINENTS GRID ─── */
+  .continents-section { padding: 2rem 2rem 5rem; }
+  .continents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    max-width: 1000px;
+    margin: 2.5rem auto 0;
+  }
+  .continent-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.2rem 1.8rem;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s ease, border-color 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+  .continent-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--c-accent, var(--amber));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    transform-origin: left;
+  }
+  .continent-card:hover::after { transform: scaleX(1); }
+  .continent-card:hover {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 16px 40px rgba(26,18,8,0.12);
+    border-color: var(--c-accent, var(--amber));
+  }
+  .continent-card.active {
+    transform: translateY(-8px) scale(1.07);
+    box-shadow: 0 20px 48px rgba(26,18,8,0.18);
+    border-color: var(--c-accent, var(--amber));
+    background: var(--c-light, var(--amber-light));
+  }
+  .continent-card.active::after { transform: scaleX(1); }
+  .c-flag { font-size: 2.8rem; margin-bottom: 0.8rem; display: block; line-height: 1; }
+  .c-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+  .c-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── DETAIL VIEW ─── */
+  .detail-section {
+    display: none;
+    padding: 0 2rem 5rem;
+    animation: slideUp 0.4s ease;
+  }
+  .detail-section.active { display: block; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+  .detail-header {
+    max-width: 1000px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover { background: var(--amber-light); border-color: var(--amber); color: var(--text); }
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+  .detail-title span { margin-right: 0.5rem; }
+
+  /* ─── DISHES ─── */
+  .dishes-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .dish-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+    margin-bottom: 1rem;
+  }
+  .dish-item:hover { box-shadow: 0 8px 32px rgba(26,18,8,0.09); }
+
+  .dish-main {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 200px;
+  }
+  .dish-img-wrap {
+    position: relative;
+    overflow: hidden;
+    background: #EDE8DF;
+  }
+  .dish-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+  .dish-item:hover .dish-img-wrap img { transform: scale(1.04); }
+  .dish-emoji-fallback {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background: var(--c-light, var(--amber-light));
+  }
+  .dish-content {
+    padding: 1.5rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .dish-origin-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--c-light, var(--amber-light));
+    color: var(--c-accent, var(--amber));
+    width: fit-content;
+    margin-bottom: 0.2rem;
+  }
+  .dish-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .dish-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-weight: 300;
+    flex: 1;
+  }
+  .dish-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 0.5rem;
+  }
+  .dish-tag {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .dish-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+    color: var(--c-accent, var(--amber));
+    margin-top: 0.5rem;
+    font-weight: 500;
+  }
+  .dish-toggle svg {
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+  }
+  .dish-item.open .dish-toggle svg { transform: rotate(180deg); }
+
+  /* ─── EXPANDED ─── */
+  .dish-expanded {
+    display: none;
+    padding: 0 1.8rem 1.5rem;
+    border-top: 1px solid var(--border);
+    animation: expandDown 0.3s ease;
+  }
+  @keyframes expandDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .dish-item.open .dish-expanded { display: block; }
+
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 1rem;
+  }
+  .exp-card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+  }
+  .exp-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+  }
+  .exp-val {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .exp-val.accent { color: var(--c-accent, var(--amber)); font-weight: 600; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--deep);
+    color: rgba(253,248,240,0.5);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+  }
+  footer span { color: var(--amber); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .continents-grid { grid-template-columns: repeat(2, 1fr); }
+    .dish-main { grid-template-columns: 1fr; }
+    .dish-img-wrap { height: 200px; }
+    .dish-emoji-fallback { min-height: 200px; }
+    .detail-title { font-size: 1.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">Un viaje por los sabores del mundo</p>
+  <h1>Gastronomía<br><span>Mundial</span></h1>
+  <p>Descubre los platillos más icónicos de cada continente, su historia, ingredientes y el alma de cada cultura.</p>
+  <div class="hero-scroll">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    Explora los continentes
+  </div>
+</section>
+
+<!-- CONTINENTS -->
+<section class="section-label">
+  <p>Selecciona tu destino</p>
+  <h2>¿Qué continente quieres explorar?</h2>
+</section>
+
+<section class="continents-section">
+  <div class="continents-grid" id="contGrid">
+    <div class="continent-card" data-continent="america" style="--c-accent:var(--america);--c-light:var(--america-light)">
+      <span class="c-flag">🌎</span>
+      <div class="c-name">América</div>
+      <div class="c-sub">5 platillos icónicos</div>
+    </div>
+    <div class="continent-card" data-continent="europa" style="--c-accent:var(--europa);--c-light:var(--europa-light)">
+      <span class="c-flag">🌍</span>
+      <div class="c-name">Europa</div>
+      <div class="c-sub">5 platillos icónicos</div>
+    </div>
+    <div class="continent-card" data-continent="asia" style="--c-accent:var(--asia);--c-light:var(--asia-light)">
+      <span class="c-flag">🌏</span>
+      <div class="c-name">Asia</div>
+      <div class="c-sub">5 platillos icónicos</div>
+    </div>
+    <div class="continent-card" data-continent="africa" style="--c-accent:var(--africa);--c-light:var(--africa-light)">
+      <span class="c-flag">🌍</span>
+      <div class="c-name">África</div>
+      <div class="c-sub">5 platillos icónicos</div>
+    </div>
+    <div class="continent-card" data-continent="oceania" style="--c-accent:var(--oceania);--c-light:var(--oceania-light)">
+      <span class="c-flag">🌏</span>
+      <div class="c-name">Oceanía</div>
+      <div class="c-sub">5 platillos icónicos</div>
+    </div>
+  </div>
+</section>
+
+<!-- DETAIL VIEW -->
+<section class="detail-section" id="detailSection">
+  <div class="detail-header" id="detailHeader">
+    <button class="back-btn" onclick="goBack()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Volver
+    </button>
+    <div class="detail-title" id="detailTitle"></div>
+  </div>
+  <div class="dishes-grid" id="dishesGrid"></div>
+</section>
+
+<footer>
+  <p>Gastronomía Mundial &nbsp;·&nbsp; Un recorrido por los sabores de <span>5 continentes</span></p>
+</footer>
+
+<script>
+const DB = {
+  america: {
+    name: "América", flag: "🌎",
+    accent: "var(--america)", light: "var(--america-light)",
+    dishes: [
+      {
+        name: "Tacos al Pastor",
+        origin: "México",
+        emoji: "🌮",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Mexico_City_-_Taco_de_pastor_-_2.jpg/480px-Mexico_City_-_Taco_de_pastor_-_2.jpg",
+        desc: "Tortilla de maíz rellena de carne de cerdo marinada en achiote y especias, cocida en trompo vertical. Herencia de los inmigrantes libaneses que llegaron a México a principios del siglo XX, quienes adaptaron su shawarma con ingredientes locales como chile guajillo y piña.",
+        tipo: "Platillo principal",
+        calorias: "~210 kcal por taco",
+        origen: "Ciudad de México, México",
+        ingredientes: "Cerdo, achiote, piña, cilantro, cebolla, chile guajillo, chile ancho, naranja",
+        historia: "Siglo XX · Influencia libanesa"
+      },
+      {
+        name: "Ceviche",
+        origin: "Perú",
+        emoji: "🍋",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Ceviche_peruano.jpg/480px-Ceviche_peruano.jpg",
+        desc: "Pescado o mariscos crudos marinados en jugo de limón o lima (leche de tigre), proceso conocido como 'cocción en frío' que desnaturaliza las proteínas sin calor. Declarado Patrimonio Cultural de la Nación peruana en 2004 y reconocido mundialmente como emblema de la cocina novoandina.",
+        tipo: "Entrada / Platillo principal",
+        calorias: "~150 kcal por porción",
+        origen: "Costa peruana, Perú",
+        ingredientes: "Pescado blanco, ají limo, limón, cebolla morada, cilantro, maíz cancha, camote",
+        historia: "Más de 2,000 años · Origen preincaico"
+      },
+      {
+        name: "Asado Argentino",
+        origin: "Argentina",
+        emoji: "🥩",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Asado-trozos.jpg/480px-Asado-trozos.jpg",
+        desc: "Técnica de cocción de cortes bovinos a las brasas sobre parrilla metálica, símbolo cultural de Argentina y Uruguay. La tradición gaucha dicta que el asador controla el fuego y los tiempos; se incluyen achuras (vísceras) como chorizos, morcillas y mollejas como parte del ritual.",
+        tipo: "Platillo principal",
+        calorias: "~450 kcal por porción",
+        origen: "Pampas, Argentina/Uruguay",
+        ingredientes: "Costillas vacunas, entraña, vacío, chorizo, morcilla, chimichurri, sal gruesa",
+        historia: "Siglo XVIII · Tradición gaucha"
+      },
+      {
+        name: "Moqueca Baiana",
+        origin: "Brasil",
+        emoji: "🐟",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Moqueca_baiana.jpg/480px-Moqueca_baiana.jpg",
+        desc: "Guiso cremoso de pescado o mariscos cocinado en cazuela de barro (panela de barro) con leche de coco, aceite de dendé (palma roja africana), tomate y pimientos. Herencia directa de la cocina afrobrasileña de Bahía, donde el aceite de dendé es el alma del plato.",
+        tipo: "Platillo principal",
+        calorias: "~380 kcal por porción",
+        origen: "Bahía, Brasil",
+        ingredientes: "Pescado fresco, leche de coco, aceite de dendé, tomate, pimiento rojo, cilantro, ajo",
+        historia: "Siglo XVI · Fusión indígena y africana"
+      },
+      {
+        name: "Poutine",
+        origin: "Canadá",
+        emoji: "🍟",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Poutine_Canadienne.jpg/480px-Poutine_Canadienne.jpg",
+        desc: "Papas fritas gruesas cubiertas con queso cuajado fresco (cheese curds) que 'chirrían' al morderlos y bañadas en gravy caliente de carne. Nacido en Quebec en los años 50, es el platillo más reconocible de Canadá y ha generado cientos de variantes gourmet.",
+        tipo: "Street food / Comfort food",
+        calorias: "~740 kcal por porción",
+        origen: "Quebec, Canadá",
+        ingredientes: "Papa, queso cuajado (cheese curds), gravy de ternera, pimienta negra",
+        historia: "Circa 1950 · Quebec, Canadá"
+      }
+    ]
+  },
+  europa: {
+    name: "Europa", flag: "🌍",
+    accent: "var(--europa)", light: "var(--europa-light)",
+    dishes: [
+      {
+        name: "Pizza Napolitana",
+        origin: "Italia",
+        emoji: "🍕",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg/480px-Eq_it-na_pizza-margherita_sep2005_sml.jpg",
+        desc: "Masa fina elaborada con harina tipo 00, fermentada en frío 24-48 horas y cocida en horno de leña a 485°C durante tan solo 90 segundos. La Margherita (1889) fue creada para la reina Margarita de Saboya con los colores de Italia: tomate rojo, mozzarella blanca y albahaca verde.",
+        tipo: "Platillo principal",
+        calorias: "~800 kcal por pizza individual",
+        origen: "Nápoles, Italia",
+        ingredientes: "Harina tipo 00, tomate San Marzano DOP, mozzarella di bufala, albahaca, aceite de oliva extra virgen",
+        historia: "Siglo XVIII · Nápoles, Reino de las Dos Sicilias"
+      },
+      {
+        name: "Paella Valenciana",
+        origin: "España",
+        emoji: "🥘",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Paella_Valenciana_1.jpg/480px-Paella_Valenciana_1.jpg",
+        desc: "Arroz de grano redondo (bomba o senia) cocinado en caldo con azafrán en paellera plana de acero. La receta auténtica valenciana lleva pollo, conejo y judías verdes o garrofó. El socarrat, la costra tostada del fondo, es el indicador de maestría del cocinero.",
+        tipo: "Platillo principal",
+        calorias: "~500 kcal por porción",
+        origen: "Valencia, España",
+        ingredientes: "Arroz bomba, pollo, conejo, judías verdes, garrofó, tomate, azafrán, pimentón, aceite de oliva",
+        historia: "Siglo XIX · Huerta valenciana, España"
+      },
+      {
+        name: "Coq au Vin",
+        origin: "Francia",
+        emoji: "🍷",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Poulet_au_vin.jpg/480px-Poulet_au_vin.jpg",
+        desc: "Pollo braseado lentamente durante horas en vino tinto de Borgoña con lardons de tocino ahumado, champiñones paris, cebollas perladas y bouquet garni. Plato rústico campesino de la Borgoña elevado a haute cuisine por Auguste Escoffier y popularizado internacionalmente por Julia Child en los años 60.",
+        tipo: "Platillo principal",
+        calorias: "~420 kcal por porción",
+        origen: "Borgoña, Francia",
+        ingredientes: "Pollo entero, vino tinto Borgoña, champiñones, cebollas perladas, tocino ahumado, tomillo, laurel, coñac",
+        historia: "Época romana · Codificado en siglo XIX"
+      },
+      {
+        name: "Wiener Schnitzel",
+        origin: "Austria",
+        emoji: "🥩",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Wiener-Schnitzel02.jpg/480px-Wiener-Schnitzel02.jpg",
+        desc: "Filete de ternera (Kalbfleisch) afinado a 4mm, pasado por harina, huevo y pan rallado fino, frito sumergido en mantequilla clarificada a 160°C hasta dorarse uniforme. Protegido legalmente en Austria: llamarlo 'Wiener Schnitzel' sin ser de ternera es ilegal según la ley alimentaria austriaca.",
+        tipo: "Platillo principal",
+        calorias: "~500 kcal por porción",
+        origen: "Viena, Austria",
+        ingredientes: "Ternera (tapa), harina, huevo, pan rallado fino, mantequilla clarificada, limón, perejil",
+        historia: "Siglo XIX · Viena, Imperio Austrohúngaro"
+      },
+      {
+        name: "Moussaka",
+        origin: "Grecia",
+        emoji: "🍆",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Greek_Moussaka.jpg/480px-Greek_Moussaka.jpg",
+        desc: "Gratín de capas con berenjena asada, carne molida de cordero especiada con canela y allspice, y bechamel espesa horneada hasta dorar. Cada familia griega tiene su receta secreta. La versión moderna fue codificada por el chef Nikolaos Tselementes en 1910, incorporando la bechamel de influencia francesa.",
+        tipo: "Platillo principal",
+        calorias: "~430 kcal por porción",
+        origen: "Grecia / Turquía / Balcanes",
+        ingredientes: "Berenjena, cordero molido, tomate, canela, allspice, cebolla, bechamel, queso graviera",
+        historia: "Codificado en 1910 · Influencia otomana y francesa"
+      }
+    ]
+  },
+  asia: {
+    name: "Asia", flag: "🌏",
+    accent: "var(--asia)", light: "var(--asia-light)",
+    dishes: [
+      {
+        name: "Sushi",
+        origin: "Japón",
+        emoji: "🍣",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sushi_platter.jpg/480px-Sushi_platter.jpg",
+        desc: "Arroz de grano corto (sumeshi) sazonado con vinagre de arroz, azúcar y sal, combinado con pescado crudo de grado sashimi, mariscos o vegetales. El itamae (chef) estudia entre 5-10 años para dominar la temperatura del arroz (37°C, temperatura corporal), el corte del pescado y la presión del nigiri.",
+        tipo: "Platillo principal",
+        calorias: "~40-60 kcal por pieza",
+        origen: "Tokio (Edo), Japón",
+        ingredientes: "Arroz japonés, vinagre de arroz, atún rojo, salmón, camarón, nori, wasabi, jengibre marinado",
+        historia: "Periodo Edo siglo XVII · Tokio, Japón"
+      },
+      {
+        name: "Pato Pekinés",
+        origin: "China",
+        emoji: "🦆",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Pechuga_de_pato_laqueado_al_estilo_Pekín.jpg/480px-Pechuga_de_pato_laqueado_al_estilo_Pekín.jpg",
+        desc: "Pato lacado con sirope de maltosa y asado en horno de madera de pera o dátil durante 60-70 minutos. La piel crujiente (el objetivo supremo) se separa de la carne, se corta en 108 láminas exactas y se come en tortitas de harina con salsa hoisin, pepino en juliana y cebollín. Fue plato imperial de la dinastía Ming.",
+        tipo: "Platillo principal",
+        calorias: "~330 kcal por porción",
+        origen: "Beijing, China",
+        ingredientes: "Pato raza Pekin, maltosa, salsa hoisin, tortitas de trigo, pepino, cebollín, 5 especias chinas",
+        historia: "Siglo XIV · Dinastía Ming, Beijing"
+      },
+      {
+        name: "Pad Thai",
+        origin: "Tailandia",
+        emoji: "🍜",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Pad-thai-noir.jpg/480px-Pad-thai-noir.jpg",
+        desc: "Fideos de arroz salteados en wok de acero a fuego altísimo (técnica wok hei) con huevo revuelto, tofu prensado, camarones secos o frescos y brotes de soya. Se sazona con salsa de tamarindo concentrada, azúcar de palma y salsa de pescado fermentada. Fue promovido como plato nacional tailandés por el primer ministro Phibun en los años 1940 para unificar la identidad nacional.",
+        tipo: "Street food / Platillo principal",
+        calorias: "~400 kcal por porción",
+        origen: "Bangkok, Tailandia",
+        ingredientes: "Fideos de arroz sen lek, camarones, tofu firme, huevo, brotes de soya, cacahuate tostado, tamarindo, salsa de pescado",
+        historia: "Décadas de 1940 · Promovido como plato nacional"
+      },
+      {
+        name: "Biryani de Hyderabad",
+        origin: "India",
+        emoji: "🍛",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Biryani_in_a_pot%2C_2022.jpg/480px-Biryani_in_a_pot%2C_2022.jpg",
+        desc: "Arroz basmati de grano extra-largo cocinado por el método dum (vapor sellado con pasta de harina) en capas alternadas con cordero o pollo marinado 24 horas en yogurt y más de 25 especias. El azafrán iraní tiñe el arroz de dorado. El Hyderabadi Biryani es el más reconocido globalmente, nacido en la cocina del Nizam del siglo XVII.",
+        tipo: "Platillo principal",
+        calorias: "~550 kcal por porción",
+        origen: "Hyderabad, India",
+        ingredientes: "Arroz basmati, cordero o pollo, yogurt, azafrán, cardamomo verde, canela, clavo, cebolla frita, hierbabuena",
+        historia: "Siglo XVII · Cocina real del Nizam de Hyderabad"
+      },
+      {
+        name: "Shawarma",
+        origin: "Oriente Medio",
+        emoji: "🌯",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Shawarma_at_a_Syrian_restaurant.jpg/480px-Shawarma_at_a_Syrian_restaurant.jpg",
+        desc: "Capas de carne de cordero, res o pollo marinadas en 7 especias árabes, apiladas en trompo vertical y asadas lentamente durante horas frente a una llama. Al cortarse forman láminas jugosas con exterior crujiente. Se sirve en pan de pita o marqueta con tahini, pepinillos, tomate y hierbas. Extendido desde el Levante a todo el mundo.",
+        tipo: "Street food / Platillo principal",
+        calorias: "~450 kcal por wrap",
+        origen: "Siria / Líbano / Turquía",
+        ingredientes: "Cordero o pollo, pan pita, tahini, tomate, pepinillo, cebolla, ajo, 7 especias, sumac",
+        historia: "Siglo XIX · Imperio Otomano, Levante"
+      }
+    ]
+  },
+  africa: {
+    name: "África", flag: "🌍",
+    accent: "var(--africa)", light: "var(--africa-light)",
+    dishes: [
+      {
+        name: "Jollof Rice",
+        origin: "África Occidental",
+        emoji: "🍚",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Jollof_Rice.jpg/480px-Jollof_Rice.jpg",
+        desc: "Arroz de grano largo cocinado directamente en un concentrado sofrito de tomate, pimientos y cebollas hasta absorber todos los líquidos y adquirir un característico fondo ligeramente ahumado. Es el plato más debatido de África: existe una rivalidad histórica entre Nigeria y Ghana por su supremacía que se ha extendido a redes sociales como la 'Jollof Wars'.",
+        tipo: "Platillo principal",
+        calorias: "~350 kcal por porción",
+        origen: "Nigeria / Ghana / Senegal",
+        ingredientes: "Arroz largo, tomate, pimiento rojo, cebolla, caldo de pollo, curry africano, pimienta, laurel",
+        historia: "Imperio Wolof siglo XIV · África Occidental"
+      },
+      {
+        name: "Tajín de Cordero",
+        origin: "Marruecos",
+        emoji: "🫕",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Tajine_de_viande.jpg/480px-Tajine_de_viande.jpg",
+        desc: "Estofado lento cocinado en la vasija cónica de barro (tajín) que concentra el vapor en la punta y lo regresa al guiso, manteniendo jugos y aromas. Combina cordero con frutas secas como albaricoques o ciruelas, miel y almendras junto con la mezcla de especias ras el hanout (hasta 27 ingredientes). Herencia culinaria bereber y árabe-andalusí.",
+        tipo: "Platillo principal",
+        calorias: "~480 kcal por porción",
+        origen: "Marruecos",
+        ingredientes: "Cordero, ciruelas pasas, almendras, cebolla, miel, ras el hanout, canela, jengibre, azafrán marroquí",
+        historia: "Siglos VIII-X · Herencia bereber y árabe"
+      },
+      {
+        name: "Injera con Wat",
+        origin: "Etiopía",
+        emoji: "🫓",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Injera_with_wat.jpg/480px-Injera_with_wat.jpg",
+        desc: "Pan plano esponjoso y ácido elaborado con harina de teff (cereal endémico etíope) fermentado 3-5 días. Funciona simultáneamente como plato y cubierto. Sobre él se sirven diferentes tipos de wat (estofados picantes) aderezados con berbere, una mezcla de hasta 15 especias. Se consume en comunidad, arrancando trozos con la mano derecha.",
+        tipo: "Platillo principal",
+        calorias: "~170 kcal por injera",
+        origen: "Etiopía / Eritrea",
+        ingredientes: "Harina de teff, agua, sal, estofado de lentejas rojas, pollo o cordero, berbere, niter kibbeh (mantequilla especiada)",
+        historia: "Más de 3,000 años · Civilización aksumita"
+      },
+      {
+        name: "Bobotie",
+        origin: "Sudáfrica",
+        emoji: "🥘",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Bobotie_in_Cape_Town%2C_South_Africa_%282019%29.jpg/480px-Bobotie_in_Cape_Town%2C_South_Africa_%282019%29.jpg",
+        desc: "Cazuela horneada de carne molida de res o cordero con curry, frutas secas (albaricoques, pasas), almendras y una mezcla singular de especias malayo-neerlandesas, cubierta con una capa de huevo batido con leche que se hornea formando una costra dorada. Plato nacional oficial de Sudáfrica, herencia de los esclavos malayos traídos por la Compañía Neerlandesa de las Indias Orientales en el siglo XVII.",
+        tipo: "Platillo nacional",
+        calorias: "~450 kcal por porción",
+        origen: "Ciudad del Cabo, Sudáfrica",
+        ingredientes: "Carne molida de res, albaricoques secos, almendras, pasas, curry en polvo, huevo, leche, hojas de laurel, cúrcuma",
+        historia: "Siglo XVII · Esclavos malayo-holandeses del Cabo"
+      },
+      {
+        name: "Egusi Soup",
+        origin: "Nigeria",
+        emoji: "🍲",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Egusi_soup.jpg/480px-Egusi_soup.jpg",
+        desc: "Sopa espesa y rica elaborada con semillas de melón (egusi) tostadas y molidas que espesa el caldo, combinada con hojas verdes de ugu (calabaza africana), carne o pescado ahumado, y aceite de palma roja. Es el plato de celebración más popular de Nigeria y se consume en todo el África subsahariana con fufu (masa de yuca) o eba.",
+        tipo: "Sopa principal / Platillo de celebración",
+        calorias: "~520 kcal por porción",
+        origen: "Nigeria / Ghana / Costa de Marfil",
+        ingredientes: "Semillas de egusi, hojas de ugu, aceite de palma, carne de chivo, pescado ahumado, cebolla, chile habanero",
+        historia: "Siglos de antigüedad · Yoruba, Igbo, Hausa"
+      }
+    ]
+  },
+  oceania: {
+    name: "Oceanía", flag: "🌏",
+    accent: "var(--oceania)", light: "var(--oceania-light)",
+    dishes: [
+      {
+        name: "Pavlova",
+        origin: "Australia / Nueva Zelanda",
+        emoji: "🍰",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Strawberry_Pavlova.jpg/480px-Strawberry_Pavlova.jpg",
+        desc: "Merengue de claras de huevo con una característica textura crujiente por fuera y núcleo suave y marshmallowy por dentro, lograda mediante la adición de vinagre blanco y maicena. Se cubre con crema batida y frutas tropicales frescas como maracuyá y kiwi. Existe una disputa histórica entre Australia y Nueva Zelanda que lleva un siglo sin resolverse sobre cuál nación lo creó.",
+        tipo: "Postre nacional",
+        calorias: "~340 kcal por porción",
+        origen: "Australia / Nueva Zelanda",
+        ingredientes: "Claras de huevo, azúcar glass, vinagre blanco, maicena, crema para batir, maracuyá, kiwi, frutillas",
+        historia: "Circa 1926 · En honor a Anna Pavlova, bailarina rusa"
+      },
+      {
+        name: "Hangi",
+        origin: "Nueva Zelanda",
+        emoji: "🪨",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/NZ_Hangi_in_progress.JPG/480px-NZ_Hangi_in_progress.JPG",
+        desc: "Método de cocción ancestral maorí donde carnes y vegetales envueltos en hojas de aluminio y sacos de yute se colocan sobre piedras volcánicas calentadas en un hoyo excavado en la tierra y se cocinan al vapor subterráneo durante 3-5 horas. El calor húmedo de la tierra impregna los alimentos con un sabor terroso y ahumado incomparable, usado en ceremonias como powhiri (bienvenidas) y tangi (funerales).",
+        tipo: "Platillo ceremonial / Festivo",
+        calorias: "~500 kcal por porción",
+        origen: "Nueva Zelanda (Pueblo Maorí)",
+        ingredientes: "Cordero o cerdo, kumara (batata maorí), papa, zanahoria, repollo, cebolla, hierbas nativas",
+        historia: "Más de 700 años · Tradición maorí de Aotearoa"
+      },
+      {
+        name: "Meat Pie",
+        origin: "Australia",
+        emoji: "🥧",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Pie_floater.jpg/480px-Pie_floater.jpg",
+        desc: "Pastelillo individual de masa hojaldrada de mantequilla con relleno de carne molida o en cubos bañada en salsa espesa de caldo de res. Considerado el 'fast food nacional' de Australia, vendido en estadios deportivos, bakeries y corner stores desde el siglo XIX. La variante adelaidana 'pie floater' lo sirve flotando boca abajo en un plato de sopa de arvejas verdes.",
+        tipo: "Street food / Snack nacional",
+        calorias: "~450 kcal por pie",
+        origen: "Australia (influencia británica)",
+        ingredientes: "Masa hojaldrada de mantequilla, carne molida de res, cebolla, salsa Worcestershire, caldo de res concentrado, pimienta negra",
+        historia: "Siglo XIX · Herencia de los colonos británicos"
+      },
+      {
+        name: "Lovo",
+        origin: "Fiyi",
+        emoji: "🍖",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Fiji_lovo.jpg/480px-Fiji_lovo.jpg",
+        desc: "Festín tradicional fiyiano donde carnes (cerdo, pollo, pescado) y raíces tropicales (taro, yuca, ñame) envueltas en hojas de bananero se cocinan en hoyo con carbones ardientes durante 3-4 horas. Similar al hangi maorí, es el centro de ceremonias de bienvenida (kerekere), bodas y celebraciones de toda la Melanesia y Polinesia. El humo de los carbones y la humedad de las hojas crean sabores únicos.",
+        tipo: "Platillo ceremonial / Festivo",
+        calorias: "~480 kcal por porción",
+        origen: "Fiyi, Pacífico Sur",
+        ingredientes: "Cerdo o pollo, taro, yuca, ñame, batata, hojas de bananero, leche de coco, sal marina",
+        historia: "Milenario · Tradición melanesia y polinesia"
+      },
+      {
+        name: "Lamington",
+        origin: "Australia",
+        emoji: "🧁",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Lamington_on_white.jpg/480px-Lamington_on_white.jpg",
+        desc: "Cubo de 5cm de bizcocho esponjoso de vainilla (génoise), sumergido completamente en un glaseado fluido de chocolate negro y rodado en coco rallado deshidratado que forma una costra exterior texturizada. Creado en Queensland alrededor de 1900 durante el gobierno del Lord Lamington. El 21 de julio es el Día Nacional del Lamington en Australia. La variante premium incluye capa de mermelada de frambuesa.",
+        tipo: "Postre nacional / Merienda",
+        calorias: "~220 kcal por pieza",
+        origen: "Queensland, Australia",
+        ingredientes: "Bizcocho de mantequilla y vainilla, chocolate negro, coco rallado deshidratado, mermelada de frambuesa, mantequilla",
+        historia: "Circa 1900 · Queensland, era colonial"
+      }
+    ]
+  }
+};
+
+let activeContinentKey = null;
+
+// Assign accent colors to continent cards
+document.querySelectorAll('.continent-card').forEach(card => {
+  const key = card.dataset.continent;
+  card.addEventListener('click', () => openContinent(key));
+});
+
+function openContinent(key) {
+  activeContinentKey = key;
+  const d = DB[key];
+
+  // Highlight continent card
+  document.querySelectorAll('.continent-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.continent === key);
+  });
+
+  // Set CSS vars for accent color on detail section
+  const section = document.getElementById('detailSection');
+  section.style.setProperty('--c-accent', d.accent);
+  section.style.setProperty('--c-light', d.light);
+
+  // Title
+  document.getElementById('detailTitle').innerHTML = `<span>${d.flag}</span>${d.name}`;
+
+  // Build dishes
+  const grid = document.getElementById('dishesGrid');
+  grid.innerHTML = '';
+  d.dishes.forEach((dish, i) => {
+    const item = document.createElement('div');
+    item.className = 'dish-item';
+    item.style.setProperty('--c-accent', d.accent);
+    item.style.setProperty('--c-light', d.light);
+    item.innerHTML = `
+      <div class="dish-main">
+        <div class="dish-img-wrap">
+          <img src="${dish.img}" alt="${dish.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="dish-emoji-fallback">${dish.emoji}</div>
+        </div>
+        <div class="dish-content">
+          <span class="dish-origin-badge">${dish.origin}</span>
+          <div class="dish-name">${dish.name}</div>
+          <div class="dish-desc">${dish.desc}</div>
+          <div class="dish-tags">
+            <span class="dish-tag">🍽 ${dish.tipo}</span>
+            <span class="dish-tag">🔥 ${dish.calorias}</span>
+            <span class="dish-tag">📍 ${dish.historia}</span>
+          </div>
+          <div class="dish-toggle">
+            Ver más detalles
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="dish-expanded">
+        <div class="exp-grid">
+          <div class="exp-card">
+            <div class="exp-label">Origen específico</div>
+            <div class="exp-val">${dish.origen}</div>
+          </div>
+          <div class="exp-card">
+            <div class="exp-label">Calorías aprox.</div>
+            <div class="exp-val accent">${dish.calorias}</div>
+          </div>
+          <div class="exp-card" style="grid-column:1/-1">
+            <div class="exp-label">Ingredientes principales</div>
+            <div class="exp-val">${dish.ingredientes}</div>
+          </div>
+          <div class="exp-card" style="grid-column:1/-1">
+            <div class="exp-label">Historia y contexto</div>
+            <div class="exp-val">${dish.historia}</div>
+          </div>
+        </div>
+      </div>
+    `;
+    item.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      grid.querySelectorAll('.dish-item.open').forEach(el => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+    grid.appendChild(item);
+  });
+
+  // Show detail section and scroll
+  section.classList.add('active');
+  setTimeout(() => {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 50);
+}
+
+function goBack() {
+  document.getElementById('detailSection').classList.remove('active');
+  document.querySelectorAll('.continent-card').forEach(c => c.classList.remove('active'));
+  activeContinentKey = null;
+  document.querySelector('.continents-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
